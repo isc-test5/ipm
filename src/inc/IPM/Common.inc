@@ -5,11 +5,13 @@ ROUTINE %IPM.Common [Type=INC]
 #; Helper for XML import of documents
 #define ZPMStudioDocumentModule %IPMStudioDocumentModule
 
-#; Local % Variable to track modules already handled for a given end goal
-#define ZPMHandledModules %IPMHandledModules
-
 #; Local % Variable to indicate that ^Sources update trigger should not be run for modifications to individual resources
 #define ZPMDeferModifyResources %IPMDeferModifyResources
+
+#; Local % Variable to memorize the command string
+#; Useful because each install/load/uninstall command can potentially affect multiple packages
+#; The log entry for each package should include the same command
+#define ZPMCommandToLog %IPMCommandToLog
 
 #; Default packages for package manager, module lifecycle classes and resource processors
 #define ZPMRootPackage "%IPM"
@@ -38,8 +40,8 @@ ROUTINE %IPM.Common [Type=INC]
 
 #; Log levels
 #define ZPMLogTRACE		0
-#define ZPMLogINFO			1
-#define ZPMLogWARNING		2
+#define ZPMLogINFO		1
+#define ZPMLogWARNING	2
 #define ZPMLogERROR		3
 
 #; System method/special variable wrappers
@@ -54,7 +56,9 @@ ROUTINE %IPM.Common [Type=INC]
 /// OS corresponding slash
 #define SLASH $Select($$$isWINDOWS: "\", 1: "/")
 
+/// Name of IPM module
 #define IPMModuleName "zpm"
+/// Name of IPM registry module
 #define IPMServerRegistryModuleName "zpm-registry"
 
 #; Macros used in language extension generation
@@ -74,6 +78,7 @@ ROUTINE %IPM.Common [Type=INC]
 
 #; Separator for package version and platform version in OCI tag , e.g. "1.0.0__2024.1"
 #Define OrasTagPlatformSeparator "__"
+#Define OrasRequiresFlexiblePython "Flexible Python Runtime is not configured. You must configure it with Python 3.10+ and reinstall IPM to use ORAS registries."
 
 #; Place where Deployed.xml is stored
 #Define DeployedXMLDir "studio-project"
@@ -86,3 +91,7 @@ ROUTINE %IPM.Common [Type=INC]
 #Define DeployedProjectInstalled %IPMDeployedProjectInstalled
 
 #Define DeployedProjectIndex "%Export","DeployedProject"
+
+#; Locking for module update framework
+#Define LockUpdateModule(%name) lock +^IPM.UpdateLock(%name):3
+#Define UnlockUpdateModule(%name) lock -^IPM.UpdateLock(%name)

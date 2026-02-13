@@ -3,6 +3,6 @@
     "intersystems.language-server",
     "intersystems-community.testingmanager",
     "intersystems-community.vscode-objectscript",
-    "ms-azuretools.vscode-docker"
+    "ms-azuretools.vscode-containers"
   ]
 }
